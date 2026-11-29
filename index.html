@@ -141,6 +141,7 @@
     }
 
     // 7. INTERAKSI SIMPAN DATA
+        // 7. INTERAKSI SIMPAN DATA (Disesuaikan dengan kolom NAME_4)
     map.on('click', function(e) {
         if (!geoLayer) return;
         var lat = e.latlng.lat;
@@ -155,13 +156,20 @@
 
         var match = leafletPip.pointInLayer([lng, lat], geoLayer);
         if (match.length > 0) {
-            var props = match[0].feature.properties;
-            var desa = props.Name || props.DESA || props.NAMOBJ || "Wilayah Pakis";
-            simpanTitik(lat, lng, desa);
+            // Cari poligon yang memiliki atribut NAME_4 (layer desa)
+            var poligonDesa = match.find(layer => layer.feature && layer.feature.properties && layer.feature.properties.NAME_4);
+            
+            if (poligonDesa) {
+                var desa = poligonDesa.feature.properties.NAME_4;
+                simpanTitik(lat, lng, desa);
+            } else {
+                alert("Klik berada di dalam batas kecamatan, namun nama desa (NAME_4) tidak ditemukan.");
+            }
         } else {
-            alert("Klik di luar area desa!");
+            alert("Klik di luar area Kecamatan Pakis!");
         }
     });
+
 
     function simpanTitik(lat, lng, desa) {
         playClickSound();
